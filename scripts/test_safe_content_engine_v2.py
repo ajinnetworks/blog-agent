@@ -1,6 +1,7 @@
 """Regression tests for Safe Mode Content Engine V2."""
 
 from agents.content_enricher import SEO_KEYWORD_LIMIT, enrich_post
+from agents.content_quality import MIN_DETERMINISTIC_CHARS
 from agents.recent_topic_guard import PHASE3_TOPIC_POOL, refill_topics
 from agents.safe_content_engine_v2 import CATEGORY_ORDER, DOMAIN_PROFILES, build_topic_pool
 
@@ -37,7 +38,7 @@ def main() -> None:
         body = post["content"]
         assert post["generation_provider"] == "safe-mode-content-engine-v2"
         assert post["content_template"] == category
-        assert post["word_count"] >= 1700, (category, post["word_count"])
+        assert post["word_count"] >= MIN_DETERMINISTIC_CHARS, (category, post["word_count"])
         assert 3 <= len(post["seo_keywords"]) <= SEO_KEYWORD_LIMIT, (category, post["seo_keywords"])
         assert control_marker in body, (category, control_marker)
         assert rfq_marker in body, (category, rfq_marker)
