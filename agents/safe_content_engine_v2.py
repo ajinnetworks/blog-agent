@@ -12,9 +12,10 @@ CATEGORY_ORDER = [
     "포장자동화", "자동차자동화", "의료기기자동화", "반도체자동화",
 ]
 
+# One angle per subject: a second suffix only produced near-duplicate topics
+# that the recent-topic guard treats as the same subject.
 ANGLE_TEMPLATES = (
     "{subject} 설계 시 사전 검증 기준",
-    "{subject} 운영 안정화와 고장복구 설계 방법",
 )
 
 CATEGORY_SUBJECTS = {
@@ -24,6 +25,11 @@ CATEGORY_SUBJECTS = {
         "팔레트 이송 Buffer 용량과 Cycle Time", "자동창고 입출고 Queue와 우선순위 제어",
         "AGV·AMR 안전스캐너 Zone과 속도제어", "피킹 스테이션 공급·배출 동기화",
         "물류로봇 Fleet 장애 시 수동복구 시나리오", "다품종 물류라인 Routing과 Destination 관리",
+        "Sorter Induction 속도와 상품 간격 제어", "자동창고 셔틀 Lift 병목과 층간 이송",
+        "Palletizer 혼합적재 패턴과 하중 안정성", "Depalletizer 박스 인식과 흡착 그리퍼",
+        "출하 Dock 적재 순서와 차량 배차 연계", "반품 처리 라인 분류 기준과 재입고",
+        "콜드체인 창고 저온 환경 장비 선정", "물류센터 WCS 장애 대비 이중화",
+        "Tote 회수·세척 라인과 순환 관리", "중량물 이송 리프트 안전장치와 인터록",
     ],
     "딥러닝비전": [
         "AI 비전검사 DOE·Golden Sample·조명조건", "2D·3D 비전 FOV·해상도·정밀도 선정",
@@ -31,6 +37,11 @@ CATEGORY_SUBJECTS = {
         "로봇 Hand-Eye Calibration과 좌표보정", "투명·반사체 검사 편광·돔·백라이트 조명",
         "OCR·OCV 문자검사와 Traceability 연계", "3D 높이검사 기준면과 Z Calibration",
         "딥러닝 모델 변경관리와 검증 데이터셋", "고속 비전검사 Trigger·Exposure·Reject 동기화",
+        "이상탐지 모델 양품 학습과 경계 불량 대응", "Segmentation 기반 면적·형상 불량 판정",
+        "비전 검사 장비 간 판정 편차 보정", "Edge 추론 장비 처리성능과 발열 관리",
+        "용접 비드 외관 비전 검사 기준", "인쇄회로기판 부품 누락·극성 검사",
+        "식품 이물 검출 비전과 오검 관리", "비전 기반 작업자 동작 분석과 개인정보",
+        "다중 카메라 영상 정합과 시간 동기", "불량 영상 데이터 증강과 합성 데이터 검증",
     ],
     "공장자동화": [
         "산업용 로봇 EOAT Payload·Moment·관성", "로봇 셀 Cycle Time과 I/O 병렬처리",
@@ -38,6 +49,11 @@ CATEGORY_SUBJECTS = {
         "조립자동화 Poka-Yoke와 Traceability", "Servo Press 압입 Force·Position 모니터링",
         "공압 실린더 End Position과 센서 진단", "Quick Change 치구와 품종 Recipe 관리",
         "로봇 Cable Dress와 간섭·수명 관리", "자동화 셀 Jam 감지와 단계별 재기동",
+        "Screw 체결 로봇 Feeder와 체결 불량 감지", "디스펜싱 도포량 제어와 비드 검사",
+        "레이저 마킹 위치 정렬과 판독 품질", "부품 Feeder Bowl·Linear 공급 안정화",
+        "로봇 용접 셀 Jig와 Seam Tracking", "Gantry 로봇 구조 강성과 처짐",
+        "자동화 설비 Layout 유지보수 동선", "설비 이설·재설치 시 재검증 절차",
+        "자동화 설비 예비품 선정과 재고 기준", "Retrofit 설비 기존 기구 재사용 판단",
     ],
     "제어SW": [
         "PLC·HMI Alarm 표준화와 정지원인 추적", "OPC-UA·MES Tag 구조와 통신복구",
@@ -45,6 +61,11 @@ CATEGORY_SUBJECTS = {
         "PLC 프로그램 모듈화와 설비 개조", "Robot·PLC Handshake 상태기계",
         "설비 Recipe Version과 변경이력 관리", "Safety PLC E-Stop·Door·STO 로직",
         "산업 Ethernet 통신 Timeout·Retry·Watchdog", "HMI Manual Mode 권한과 오조작 방지",
+        "PLC 시뮬레이션 기반 가상 시운전", "Motion Control 전자캠과 동기 운전",
+        "설비 원격 접속 보안과 접근 통제", "PLC 프로그램 Git 버전관리와 변경 검토",
+        "HMI 화면 설계 표준과 운전자 인지 부하", "산업용 PC 운영체제 업데이트 관리",
+        "Inverter 파라미터 백업과 교체 절차", "설비 Data Logging 주기와 저장 구조",
+        "IO-Link 센서 진단과 파라미터 관리", "Batch 공정 상태 모델과 단계 제어",
     ],
     "스마트팩토리": [
         "OEE 6대 손실과 자동화 투자 우선순위", "예지보전 진동·전류·온도 데이터 수집",
@@ -52,6 +73,11 @@ CATEGORY_SUBJECTS = {
         "설비 데이터 Ownership과 Master Data", "Andon·Downtime Reason Code 표준화",
         "Energy Monitoring과 설비별 원단위", "생산 Traceability Lot·Serial 데이터 모델",
         "Edge Gateway Buffer와 네트워크 단절 대응", "스마트팩토리 KPI Dashboard와 데이터 품질",
+        "생산계획 APS 연계와 설비 가용 정보", "설비 가동 데이터 기반 정비 계획",
+        "품질 SPC 관리도와 이상 경보 기준", "작업지시 전자화와 현장 단말 운영",
+        "공장 네트워크 OT·IT 분리 설계", "설비 데이터 Cloud 전송 범위와 비용",
+        "스마트팩토리 단계별 투자 로드맵", "현장 데이터 기반 원가 분석",
+        "외주 공정 데이터 연계와 품질 추적", "공장 에너지 피크 관리와 부하 제어",
     ],
     "포장자동화": [
         "파우치 개구·삽입·실링 안정화", "카토닝 제품정렬과 Carton 공급",
@@ -59,6 +85,11 @@ CATEGORY_SUBJECTS = {
         "다품종 포장 Changeover 치구 표준화", "필름 Tension·Web Guide·Mark Sensor 제어",
         "라벨 부착 위치와 Barcode 검증", "Pick-and-Place 포장 그리퍼와 제품 손상방지",
         "포장라인 Buffer와 Upstream·Downstream 동기화", "파우치 누락·겹침·미개구 검출",
+        "Case Packer 제품 집합과 박스 투입", "Shrink Wrap 필름 수축 조건과 외관",
+        "Stretch Wrapping 장력과 적재물 고정", "충진 공정 중량 편차와 Checkweigher 연계",
+        "Capping 토크 관리와 누액 검사", "포장 자재 자동 공급과 교체 무정지화",
+        "포장라인 Serialization과 집합 포장 코드 연계", "Blister 포장 성형·실링 조건",
+        "포장라인 위생 설계와 세척 절차", "Bag 포장 Bag Placer와 봉합 공정",
     ],
     "자동차자동화": [
         "열처리 로봇 핸들링 반복정밀도와 위치보정", "중량부품 Gripper 안전율과 Fail-safe",
@@ -66,6 +97,11 @@ CATEGORY_SUBJECTS = {
         "부품 Palletizing 간지취급과 적재 안정화", "Vision Bin Picking 좌표보정과 재시도",
         "열처리 전후 Scale·고온·오염 대응 EOAT", "자동차 부품 검사 MSA·GRR와 자동판정",
         "Pallet ID·차종 Recipe·공정이력 연계", "Brownfield 로봇 개조 시 기존 I/O·Safety 검증",
+        "차체 Sealing 로봇 도포 품질 관리", "Glass 접착제 도포와 장착 정렬",
+        "Wheel·Tire 조립 체결과 정렬", "배터리 Module 조립 자동화 안전 관리",
+        "Hairpin 모터 Stator 조립 공정", "도장 전처리 Hanger 이송과 오염 관리",
+        "Engine·구동부품 리크 테스트 자동화", "Wire Harness 커넥터 체결 검사",
+        "차체 Gap·Flush 측정 자동화", "AGV 기반 셀 생산과 조립 라인 유연화",
     ],
     "의료기기자동화": [
         "카테터 권선 장력과 최소 굽힘반경", "의료기기 파우치 삽입과 제품 손상방지",
@@ -73,6 +109,11 @@ CATEGORY_SUBJECTS = {
         "의료 자동화 FAT 데이터 무결성", "연성 튜브 정렬·가이드·푸셔 삽입",
         "19G·22G 교체형 검사치구와 Gauge 관리", "카테터 길이·Loop 형상 Vision 검사",
         "Clean Assembly 접촉재질과 세척성", "검사 결과 PASS·FAIL Audit Trail과 재시험 관리",
+        "주사기 조립과 Plunger 삽입 공정", "의료용 튜브 접착 UV 경화 관리",
+        "의료기기 레이저 용접과 용접부 검사", "멸균 포장 Tyvek 실링과 박리 시험",
+        "의료기기 UDI 라벨과 판독 검증", "Cleanroom 의료기기 조립 인원 동선",
+        "의료용 Bag 포트 융착과 리크 검사", "진단키트 시약 분주 정밀도 관리",
+        "의료기기 설비 Validation IQ·OQ·PQ 준비", "콘택트렌즈 성형·검사 공정 자동화",
     ],
     "반도체자동화": [
         "클린룸 로봇 Particle과 Cable Management", "Wafer 진공 Gripper와 파손감지",
@@ -80,6 +121,11 @@ CATEGORY_SUBJECTS = {
         "SECS/GEM 연계 PLC 데이터 구조", "Wafer Map과 공정 Recipe 동기화",
         "EFEM Robot Teaching과 Cassette Alignment", "Vacuum Pressure·Leak 감지와 Wafer Presence",
         "Cleanroom 소재·윤활·Cable Particle 관리", "반도체 설비 Alarm·Event·Trace 데이터 표준",
+        "Wafer Sorter 분류 로직과 Lot 관리", "Die Bonder 픽업 위치와 접착 관리",
+        "Wire Bonding 루프 형상과 접합 검사", "반도체 Test Handler 소켓 접촉 관리",
+        "Reticle 이송 보관과 오염 방지", "반도체 패키지 Marking과 외관 검사",
+        "Tape & Reel 포장 포켓 검사", "OHT 반송 경로와 정체 관리",
+        "Stocker 보관 용량과 반출 우선순위", "반도체 설비 PM 주기와 부품 수명",
     ],
 }
 
