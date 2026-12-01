@@ -8,6 +8,7 @@ It never invents project-specific numeric results.
 import re
 
 from agents.safe_content_engine_v2 import domain_profile
+from agents.subject_profiles import SUBJECT_PROFILES
 
 TARGET_MIN_CHARS = 1700
 SEO_KEYWORD_LIMIT = 8
@@ -23,6 +24,63 @@ def _keyword(post: dict) -> str:
 
 def _category(post: dict) -> str:
     return str(post.get("category") or post.get("source_topic", {}).get("category") or "공장자동화")
+
+
+def _subject(post: dict, keyword: str) -> str | None:
+    """Resolve the Safe Mode subject from the topic or the keyword prefix."""
+    explicit = post.get("source_topic", {}).get("subject")
+    if explicit in SUBJECT_PROFILES:
+        return explicit
+    matches = [s for s in SUBJECT_PROFILES if keyword.startswith(s)]
+    return max(matches, key=len) if matches else None
+
+
+def _bullets(items: list[str]) -> str:
+    return "\n".join(f"- {item}" for item in items)
+
+
+def _field_note(s: dict) -> str:
+    note = s.get("field_note")
+    return f"\n{note}\n" if note else ""
+
+
+def _subject_body(keyword: str, category: str, s: dict) -> str:
+    p = domain_profile(category)
+    return f"""# {keyword}
+
+이 글은 {keyword}에 관한 검토 기준을 정리합니다. 장비 사양만으로 결론을 내리기 어렵기 때문에 공정 조건과 제어·안전·유지보수를 하나의 시스템으로 보고, 확인된 현장 데이터와 가정을 분리해 판단해야 합니다.
+
+{s['summary']}
+
+## 1. 먼저 정해야 할 설계 변수
+{p['mechanism']}
+
+{_bullets(s['variables'])}
+
+## 2. 제어·통신 구조
+{p['control']} 상태 신호와 Timeout, 비정상 종료 후 재진입 지점을 장비 간 같은 의미로 정의해야 합니다.
+
+## 3. 대표 고장·이상 상황
+{_bullets(s['failure_modes'])}
+
+고장복구는 전체 재시작이 아니라 공정 상태에 따라 안전하게 다시 진입할 지점을 정의하는 방식이 유지보수에 유리합니다.
+{_field_note(s)}
+## 4. 현행 공정 계측과 Cycle Time
+자동화의 출발점은 장비가 아니라 현재 공정입니다. 공급 위치와 정렬 방향, 작업자 개입 구간과 대기시간, 정상·비정상 Cycle Time, 품종 변경시간을 시간축으로 기록하고 평균뿐 아니라 최대·최소값과 변동폭을 함께 확인해야 병목을 잘못 판단하지 않습니다. 목표 Cycle Time은 공급·작업·배출을 직렬·병렬 구간으로 나누고 Changeover, Jam Recovery, 자재 보충과 재시작 조건까지 포함해 산정하며, 현장 실측 전 생산성 수치는 확정값으로 표현하지 않습니다.
+
+## 5. 안전과 인터록
+비상정지, Door Interlock, Light Curtain, Safety Scanner, Servo STO 등은 위험성평가를 기준으로 선정하고, 일반 PLC 인터록과 Safety 기능을 분리해 Sensor 단선이나 통신 끊김 같은 단일 고장이 위험 동작으로 이어지지 않도록 설계합니다.
+
+## 6. PoC·FAT 검증 항목
+{p['validation']}
+
+{_bullets(s['checks'])}
+
+## 7. RFQ 전 확보할 정보
+{category} 공통으로 {p['rfq']} 정보를 확보해야 합니다. 이 주제에서는 추가로 다음 정보를 확인합니다. {' '.join(s['rfq_items'])}
+
+아진네트웍스는 {category} 프로젝트를 기구·제어·검사·안전·생산성이 결합된 통합 시스템으로 검토하고, 현장 데이터와 PoC 결과를 기준으로 단계적으로 검증하는 접근을 권장합니다.
+"""
 
 
 def _technical_body(keyword: str, category: str) -> str:
@@ -79,7 +137,12 @@ def enrich_post(post: dict) -> dict:
     category = _category(post)
     profile = domain_profile(category)
     post["category"] = category
-    post["content"] = _technical_body(keyword, category)
+    subject = _subject(post, keyword)
+    if subject:
+        post["content"] = _subject_body(keyword, category, SUBJECT_PROFILES[subject])
+        post["content_subject"] = subject
+    else:
+        post["content"] = _technical_body(keyword, category)
     post["generation_provider"] = "safe-mode-content-engine-v2"
     post["content_enriched"] = True
     post["content_template"] = category
