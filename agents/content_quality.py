@@ -5,6 +5,8 @@ import re
 MIN_CONTENT_CHARS = 1200
 MIN_DETERMINISTIC_CHARS = 1500
 MIN_REVIEW_SCORE = 80
+# Template-based generators share the stricter length minimum.
+TEMPLATE_PROVIDER_PREFIXES = ("deterministic", "safe-mode-content-engine")
 
 TECH_TERMS = [
     "PLC", "로봇", "Robot", "비전", "Vision", "Cycle Time", "사이클타임",
@@ -28,11 +30,15 @@ def _provider(post: dict) -> str:
     return str(post.get("generation_provider") or post.get("provider") or "unknown")
 
 
+def _is_template_provider(provider: str) -> bool:
+    return provider.startswith(TEMPLATE_PROVIDER_PREFIXES)
+
+
 def evaluate_content_quality(post: dict) -> dict:
     content = _content_text(post)
     compact_len = len(re.sub(r"\s+", "", content))
     provider = _provider(post)
-    min_chars = MIN_DETERMINISTIC_CHARS if provider.startswith("deterministic") else MIN_CONTENT_CHARS
+    min_chars = MIN_DETERMINISTIC_CHARS if _is_template_provider(provider) else MIN_CONTENT_CHARS
 
     sections = len(re.findall(r"^##\s+", content, flags=re.MULTILINE))
     technical_hits = sorted({term for term in TECH_TERMS if term.lower() in content.lower()})
