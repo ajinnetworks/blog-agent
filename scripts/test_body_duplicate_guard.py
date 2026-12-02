@@ -61,6 +61,22 @@ def it_should_pass_every_safe_mode_body_against_template_history() -> None:
         assert kept and not blocked, (post["title"], post.get("body_guard"))
 
 
+def it_should_keep_all_distinct_safe_mode_subjects_in_one_run() -> None:
+    # Shared Safe Mode scaffolding alone scores 0.3-0.56 between subjects; it must
+    # not count toward duplication (found in review: 144 of 180 were blocked).
+    posts = [_post(s, _safe_mode_body(c, s)) for c in CATEGORY_ORDER for s in CATEGORY_SUBJECTS[c]]
+    kept, blocked, summary = apply_body_duplicate_guard(posts, history=[])
+    assert len(kept) == len(posts) and not blocked, summary["blocked_posts"][:3]
+
+
+def it_should_block_republishing_the_same_safe_mode_subject() -> None:
+    subject = CATEGORY_SUBJECTS["물류자동화"][0]
+    published = ("2026-12-01-same.md", _safe_mode_body("물류자동화", subject))
+    kept, blocked, _ = apply_body_duplicate_guard(
+        [_post("재게시", _safe_mode_body("물류자동화", subject))], history=[published])
+    assert not kept and blocked[0]["body_guard"]["matched"] == "2026-12-01-same.md", blocked
+
+
 def it_should_fail_open_when_history_cannot_load() -> None:
     def broken_loader(days: int):
         raise RuntimeError("GitHub unavailable")
@@ -87,6 +103,8 @@ def main() -> None:
     it_should_block_a_post_duplicating_published_history()
     it_should_block_the_later_of_two_duplicates_in_one_run()
     it_should_pass_every_safe_mode_body_against_template_history()
+    it_should_keep_all_distinct_safe_mode_subjects_in_one_run()
+    it_should_block_republishing_the_same_safe_mode_subject()
     it_should_fail_open_when_history_cannot_load()
     it_should_report_empty_history_as_not_loaded()
     it_should_skip_posts_already_marked_as_errors()

@@ -8,15 +8,24 @@ Measured baseline (350 published posts, 2026-12-02): normal post pairs have a
 median similarity of 0.03 (90th percentile 0.08), while template duplicates
 sit at 0.7 or above. The 0.5 default lies in the empty gap between them.
 
+Shingles that belong to the Safe Mode scaffolding (intro, shared sections,
+category paragraphs, closing) are excluded before comparing, so two distinct
+subjects are judged on their own content. Without this, distinct Safe Mode
+subjects scored 0.3-0.56 on scaffolding alone; with it they score <= 0.11,
+while template duplicates stay >= 0.97.
+
 History loading is fail-open: if BLOG_REPO cannot be read, posts are still
 checked against each other and publishing continues with a warning.
 """
 
 import logging
 import os
+from functools import lru_cache
 from typing import Callable
 
+from agents.content_enricher import _subject_body
 from agents.recent_topic_guard import load_recent_post_files
+from agents.safe_content_engine_v2 import CATEGORY_ORDER
 
 logger = logging.getLogger(__name__)
 
@@ -41,7 +50,27 @@ def _shingles(text: str) -> set[str]:
 
 
 def body_similarity(a: str, b: str) -> float:
+    """Raw 5-gram Jaccard similarity, scaffolding included."""
     sa, sb = _shingles(a), _shingles(b)
+    return len(sa & sb) / max(1, len(sa | sb))
+
+
+_EMPTY_PROFILE = {"summary": "", "variables": [], "failure_modes": [], "checks": [], "rfq_items": []}
+
+
+@lru_cache(maxsize=1)
+def _scaffold_shingles() -> frozenset[str]:
+    """Shingles every Safe Mode body shares, rendered with an empty subject profile."""
+    return frozenset().union(*(_shingles(_subject_body("", c, _EMPTY_PROFILE)) for c in CATEGORY_ORDER))
+
+
+def _content_shingles(text: str) -> set[str]:
+    return _shingles(text) - _scaffold_shingles()
+
+
+def content_similarity(a: str, b: str) -> float:
+    """5-gram Jaccard similarity with Safe Mode scaffolding excluded (used by the guard)."""
+    sa, sb = _content_shingles(a), _content_shingles(b)
     return len(sa & sb) / max(1, len(sa | sb))
 
 
@@ -58,7 +87,7 @@ def _load_history(loader: HistoryLoader, days: int) -> tuple[list[tuple[str, set
     if not files:  # missing GitHub config also lands here: nothing was compared
         logger.warning("[BODY-GUARD] no published history loaded; only same-run posts are compared")
         return [], False
-    return [(name, _shingles(strip_front_matter(raw))) for name, raw in files], True
+    return [(name, _content_shingles(strip_front_matter(raw))) for name, raw in files], True
 
 
 def _best_match(candidate: set[str], references: list[tuple[str, set[str]]]) -> tuple[float, str]:
@@ -83,12 +112,12 @@ def apply_body_duplicate_guard(
     if history is None:
         references, loaded = _load_history(loader, days)
     else:
-        references, loaded = [(n, _shingles(strip_front_matter(r))) for n, r in history], True
+        references, loaded = [(n, _content_shingles(strip_front_matter(r))) for n, r in history], True
     history_count = len(references)
 
     kept, blocked = [], []
     for post in (p for p in posts if not p.get("error")):
-        candidate = _shingles(post.get("content", ""))
+        candidate = _content_shingles(post.get("content", ""))
         score, matched = _best_match(candidate, references)
         post["body_guard"] = {"pass": score < threshold, "similarity": round(score, 3), "matched": matched}
         if score >= threshold:
