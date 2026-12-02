@@ -32,6 +32,7 @@ from agents.publisher_agent import run_publisher_agent
 from agents.github_publisher import run_github_publisher, init_github_repo, get_github_config
 from agents.publisher_image_bridge import install as install_image_publisher
 from agents.recent_topic_guard import guard_and_refill_topics
+from agents.body_duplicate_guard import apply_body_duplicate_guard
 from agents.tag_policy import normalize_posts_tags
 
 install_image_publisher()
@@ -161,6 +162,15 @@ def run_full_pipeline(dry_run: bool = False, topic_override: str = None, platfor
 
     if not final_ready:
         raise RuntimeError("Final Content Gate 합격 포스트가 0개입니다. 품질 이슈를 수정한 뒤 재실행하세요.")
+
+    logger.info("\n[STAGE 4.5] 본문 중복 검사 (최근 게시글·같은 회차)")
+    final_ready, body_blocked, body_summary = apply_body_duplicate_guard(final_ready)
+    result_summary["stages"]["body_guard"] = body_summary
+    logger.info("[BODY-GUARD] kept=%s blocked=%s history=%s(loaded=%s)",
+                body_summary["kept"], body_summary["blocked"],
+                body_summary["history_posts"], body_summary["history_loaded"])
+    if not final_ready:
+        raise RuntimeError("본문 중복 검사 후 발행 가능한 포스트가 0개입니다. 차단 사유는 body_guard 로그를 확인하세요.")
 
     logger.info("\n[STAGE 5] 발행 → %s%s", platform_label, " [DRY-RUN]" if dry_run else "")
     if platform == "github":
