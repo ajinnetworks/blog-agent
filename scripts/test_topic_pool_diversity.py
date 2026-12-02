@@ -9,6 +9,7 @@ import inspect
 
 from agents.recent_topic_guard import PHASE3_TOPIC_POOL, guard_and_refill_topics, topic_similarity
 from agents.safe_content_engine_v2 import CATEGORY_ORDER
+from agents.topic_filter import is_valid_topic
 
 # Use the production threshold so the test follows any change to it.
 GUARD_THRESHOLD = inspect.signature(guard_and_refill_topics).parameters["threshold"].default
@@ -56,10 +57,18 @@ def it_should_keep_enough_distinct_subjects_per_category() -> None:
     assert not short, f"categories below {MIN_DISTINCT_PER_CATEGORY} distinct subjects: {short}"
 
 
+def it_should_only_contain_topics_the_writer_accepts() -> None:
+    # The writer skips excluded topics without refilling, so a rejected pool
+    # entry shrinks the run and is picked again because it never gets published.
+    rejected = [t for c in CATEGORY_ORDER for t in PHASE3_TOPIC_POOL[c] if not is_valid_topic(t)]
+    assert not rejected, f"pool topics rejected by the writer's topic filter: {rejected}"
+
+
 def main() -> None:
     it_should_collapse_suffix_only_variants()
     it_should_keep_enough_distinct_subjects_overall()
     it_should_keep_enough_distinct_subjects_per_category()
+    it_should_only_contain_topics_the_writer_accepts()
     topics = [t for c in CATEGORY_ORDER for t in PHASE3_TOPIC_POOL[c]]
     print("TOPIC POOL DIVERSITY TESTS: PASS")
     print(f"raw topics={len(topics)} distinct subjects={count_distinct_subjects(topics)} threshold={GUARD_THRESHOLD}")
