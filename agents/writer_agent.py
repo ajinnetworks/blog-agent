@@ -15,6 +15,8 @@ from pathlib import Path
 from google import genai as google_genai
 import yaml
 
+from agents.topic_filter import EXCLUDE_KEYWORDS, is_valid_topic  # noqa: F401 (re-exported)
+
 if sys.stdout.encoding != 'utf-8':
     sys.stdout = io.TextIOWrapper(sys.stdout.buffer, encoding='utf-8', errors='replace')
 if sys.stderr.encoding != 'utf-8':
@@ -58,7 +60,6 @@ BLOG_CATEGORIES = [
     {"name": "스마트팩토리", "keywords": ["FEMS", "MES", "OEE", "예지보전", "디지털트윈", "엣지AI", "제조 데이터", "생산 최적화", "불량 감지", "공정 자동화", "설비 모니터링", "IIoT", "제조 AI", "CPM", "공정 분석", "생산성 향상", "에너지 절감", "탄소 저감", "스마트 센서", "실시간 대시보드"]},
 ]
 
-EXCLUDE_KEYWORDS = ["금융", "카드결제", "핀테크", "은행", "주식", "암호화폐", "보험", "대출", "신용카드", "페이먼트", "푸드테크", "외식", "식품", "음식점", "프랜차이즈", "배달", "요식업", "카페", "레스토랑", "조리", "패션", "의류", "화장품", "뷰티", "쇼핑몰", "이커머스", "온라인쇼핑"]
 
 ALLOWED_CATEGORIES = [cat["name"] for cat in BLOG_CATEGORIES]
 VISION_KEYWORDS = ["딥러닝", "비전검사", "불량검출", "머신비전", "AOI", "외관검사", "반도체 검사", "웨이퍼", "OLED 검사", "LCD", "디스플레이 검사", "3D비전", "반도체", "OLED", "디스플레이", "클린룸"]
@@ -86,10 +87,6 @@ def validate_category(category: str) -> str:
         if allowed in category or category in allowed:
             return allowed
     return "스마트팩토리"
-
-
-def is_valid_topic(topic: str) -> bool:
-    return not any(kw in topic for kw in EXCLUDE_KEYWORDS)
 
 
 def _normalize_title(title: str, fallback: str = "산업자동화 기술 가이드") -> str:
