@@ -27,5 +27,7 @@ jobs:
         run: python -m scripts.test_topic_pool_diversity
       - name: Safe Mode subject profile regression
         run: python -m scripts.test_subject_profiles
+      - name: Pre-publish body duplicate guard regression
+        run: python -m scripts.test_body_duplicate_guard
       - name: Compile policy modules
-        run: python -m py_compile agents/recent_topic_guard.py agents/tag_policy.py agents/runtime_guard.py agents/image_selector.py agents/safe_content_engine_v2.py agents/content_enricher.py scripts/test_runtime_quality_regression.py scripts/test_safe_content_engine_v2.py agents/content_quality.py scripts/test_content_quality_provider_gate.py scripts/test_topic_pool_diversity.py agents/topic_filter.py agents/subject_profiles.py scripts/test_subject_profiles.py
+        run: python -m py_compile agents/recent_topic_guard.py agents/tag_policy.py agents/runtime_guard.py agents/image_selector.py agents/safe_content_engine_v2.py agents/content_enricher.py scripts/test_runtime_quality_regression.py scripts/test_safe_content_engine_v2.py agents/content_quality.py scripts/test_content_quality_provider_gate.py scripts/test_topic_pool_diversity.py agents/topic_filter.py agents/subject_profiles.py scripts/test_subject_profiles.py agents/body_duplicate_guard.py scripts/test_body_duplicate_guard.py
