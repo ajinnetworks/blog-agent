@@ -66,40 +66,49 @@ def _title_from_markdown(content: str, fallback_name: str) -> str:
     return re.sub(r"^\d{4}-\d{2}-\d{2}-|\.md$", "", fallback_name).replace("-", " ")
 
 
-def load_recent_titles(days: int = 60, max_posts: int = 120) -> list[str]:
+def load_recent_post_files(days: int = 60, max_posts: int = 120) -> list[tuple[str, str]]:
+    """Return (file name, raw markdown) for recent posts in BLOG_REPO, newest first.
+
+    Raises GithubException on API failure so callers choose their own fail policy;
+    returns [] when GitHub config is missing.
+    """
     token = (os.getenv("BLOG_GITHUB_TOKEN") or os.getenv("GITHUB_TOKEN") or "").strip()
     repo_name = (os.getenv("BLOG_REPO") or os.getenv("GITHUB_REPO") or "").strip()
     branch = os.getenv("GITHUB_BRANCH", "main").strip()
     posts_path = os.getenv("GITHUB_POSTS_PATH", "_posts").strip()
     if not token or not repo_name:
-        logger.warning("[TOPIC-GUARD] GitHub config missing; recent-title check skipped")
+        logger.warning("[TOPIC-GUARD] GitHub config missing; recent-post check skipped")
         return []
 
     cutoff = datetime.now(KST).date() - timedelta(days=days)
-    try:
-        repo = Github(auth=Auth.Token(token)).get_repo(repo_name)
-        entries = repo.get_contents(posts_path, ref=branch)
-        candidates = []
-        for item in entries:
-            if getattr(item, "type", "") != "file" or not item.name.endswith(".md"):
-                continue
-            post_date = _date_from_filename(item.name)
-            if post_date and post_date >= cutoff:
-                candidates.append((post_date, item))
-        candidates.sort(key=lambda x: x[0], reverse=True)
+    repo = Github(auth=Auth.Token(token)).get_repo(repo_name)
+    candidates = []
+    for item in repo.get_contents(posts_path, ref=branch):
+        if getattr(item, "type", "") != "file" or not item.name.endswith(".md"):
+            continue
+        post_date = _date_from_filename(item.name)
+        if post_date and post_date >= cutoff:
+            candidates.append((post_date, item))
+    candidates.sort(key=lambda x: x[0], reverse=True)
 
-        titles = []
-        for _, item in candidates[:max_posts]:
-            try:
-                raw = item.decoded_content.decode("utf-8", errors="ignore")
-                titles.append(_title_from_markdown(raw, item.name))
-            except Exception as exc:
-                logger.warning("[TOPIC-GUARD] title read skipped: %s (%s)", item.name, exc)
-        logger.info("[TOPIC-GUARD] loaded %s titles from last %s days", len(titles), days)
-        return titles
+    files = []
+    for _, item in candidates[:max_posts]:
+        try:
+            files.append((item.name, item.decoded_content.decode("utf-8", errors="ignore")))
+        except Exception as exc:
+            logger.warning("[TOPIC-GUARD] post read skipped: %s (%s)", item.name, exc)
+    return files
+
+
+def load_recent_titles(days: int = 60, max_posts: int = 120) -> list[str]:
+    try:
+        files = load_recent_post_files(days=days, max_posts=max_posts)
     except GithubException as exc:
         logger.warning("[TOPIC-GUARD] GitHub history read failed; fail-open: %s", exc)
         return []
+    titles = [_title_from_markdown(raw, name) for name, raw in files]
+    logger.info("[TOPIC-GUARD] loaded %s titles from last %s days", len(titles), days)
+    return titles
 
 
 def filter_recent_topics(topics: list[dict], recent_titles: list[str] | None = None,

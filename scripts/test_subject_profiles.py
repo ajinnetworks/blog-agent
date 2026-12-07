@@ -8,6 +8,7 @@ variables, failure modes, checks and RFQ inputs.
 import itertools
 import re
 
+from agents.body_duplicate_guard import body_similarity
 from agents.content_enricher import enrich_post
 from agents.content_quality import (
     MIN_DETERMINISTIC_CHARS,
@@ -18,19 +19,8 @@ from agents.safe_content_engine_v2 import CATEGORY_ORDER, CATEGORY_SUBJECTS
 from agents.subject_profiles import SUBJECT_PROFILES
 
 MAX_SAME_CATEGORY_SIMILARITY = 0.60
-SHINGLE_SIZE = 5
 REQUIRED_KEYS = {"summary": str, "variables": list, "failure_modes": list, "checks": list, "rfq_items": list}
 MIN_ITEMS = {"variables": 3, "failure_modes": 3, "checks": 3, "rfq_items": 1}
-
-
-def _shingles(text: str) -> set[str]:
-    compact = "".join(text.split())
-    return {compact[i:i + SHINGLE_SIZE] for i in range(len(compact) - SHINGLE_SIZE + 1)}
-
-
-def body_similarity(a: str, b: str) -> float:
-    sa, sb = _shingles(a), _shingles(b)
-    return len(sa & sb) / max(1, len(sa | sb))
 
 
 def _enrich(category: str, subject: str) -> dict:
